@@ -1,0 +1,387 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #eceef1;
+  --surface: #ffffff;
+  --surface-2: #f5f6f8;
+  --ink: #15171b;
+  --ink-2: #464b54;
+  --muted: #6f7581;
+  --line: #dadde3;
+  --line-strong: #c2c7cf;
+  --lost: #ff5a1f;
+  --lost-ink: #c2410c;
+  --lost-soft: #ffe8dd;
+  --found: #2b59ff;
+  --found-ink: #1f45d6;
+  --found-soft: #e3e9ff;
+  --match: #ffc700;
+  --match-soft: #fff4c7;
+  --match-ink: #6b4f00;
+  --on-accent: #ffffff;
+  --shadow-color: 220 20% 12%;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #111317;
+  --surface: #1a1d22;
+  --surface-2: #22262c;
+  --ink: #eceef1;
+  --ink-2: #b6bcc5;
+  --muted: #8b919b;
+  --line: #2b2f36;
+  --line-strong: #3a3f47;
+  --lost: #ff6a33;
+  --lost-ink: #ff9466;
+  --lost-soft: #3a2119;
+  --found: #5b80ff;
+  --found-ink: #94acff;
+  --found-soft: #1c2647;
+  --match: #ffd233;
+  --match-soft: #3a3214;
+  --match-ink: #ffe07a;
+  --shadow-color: 220 40% 2%;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-lost: var(--lost);
+  --color-lost-ink: var(--lost-ink);
+  --color-lost-soft: var(--lost-soft);
+  --color-found: var(--found);
+  --color-found-ink: var(--found-ink);
+  --color-found-soft: var(--found-soft);
+  --color-match: var(--match);
+  --color-match-soft: var(--match-soft);
+  --color-match-ink: var(--match-ink);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Base ---------- */
+html {
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+::selection {
+  background: var(--match);
+  color: #15171b;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--found);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@layer components {
+  .font-wide {
+    font-variation-settings: "wdth" 125;
+  }
+  .font-narrow {
+    font-variation-settings: "wdth" 78;
+  }
+
+  /* Accent follows the kind of post: orange for lost, cobalt for found. */
+  .accent-lost {
+    --accent: var(--lost);
+    --accent-ink: var(--lost-ink);
+    --accent-soft: var(--lost-soft);
+  }
+  .accent-found {
+    --accent: var(--found);
+    --accent-ink: var(--found-ink);
+    --accent-soft: var(--found-soft);
+  }
+
+  /* ---------- Claim tag ---------- */
+  .tag-wrap {
+    filter: drop-shadow(0 1px 0 hsl(var(--shadow-color) / 0.06))
+      drop-shadow(0 12px 18px hsl(var(--shadow-color) / 0.1));
+    transform-origin: 50% 18px;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+  }
+  .tag-wrap:hover {
+    transform: rotate(-1.6deg) translateY(-2px);
+    filter: drop-shadow(0 1px 0 hsl(var(--shadow-color) / 0.06))
+      drop-shadow(0 20px 26px hsl(var(--shadow-color) / 0.16));
+  }
+  .tag {
+    --notch: 20px;
+    position: relative;
+    background: var(--surface);
+    clip-path: polygon(
+      var(--notch) 0,
+      calc(100% - var(--notch)) 0,
+      100% var(--notch),
+      100% 100%,
+      0 100%,
+      0 var(--notch)
+    );
+    -webkit-mask: radial-gradient(circle 6.5px at 50% 18px, transparent 97%, #000 100%);
+    mask: radial-gradient(circle 6.5px at 50% 18px, transparent 97%, #000 100%);
+  }
+  /* The reinforcement ring around the punched hole. */
+  .tag::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: calc(50% - 11px);
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: 4px solid var(--accent);
+    opacity: 0.9;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: 0.8rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease,
+      color 0.2s ease;
+    user-select: none;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .btn-ink {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .btn-ink:hover {
+    box-shadow: 0 6px 18px -8px hsl(var(--shadow-color) / 0.5);
+  }
+  .btn-accent {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-accent:hover {
+    box-shadow: 0 8px 20px -8px var(--accent);
+  }
+  .btn-quiet {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-quiet:hover {
+    border-color: var(--line-strong);
+  }
+
+  /* ---------- Fields ---------- */
+  .field {
+    width: 100%;
+    min-height: 2.9rem;
+    border-radius: 0.8rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 0.7rem 0.9rem;
+    color: var(--ink);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .field::placeholder {
+    color: var(--muted);
+  }
+  .field:hover {
+    border-color: var(--line-strong);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--accent, var(--found));
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent, var(--found)) 18%, transparent);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--lost);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 0.45rem 0.85rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .chip:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-current="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  /* A rubber stamp for returned items. */
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 3px solid currentColor;
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.7rem;
+    font-weight: 800;
+    font-variation-settings: "wdth" 115;
+    letter-spacing: 0.02em;
+    transform: rotate(-8deg);
+    mix-blend-mode: multiply;
+  }
+  [data-theme="dark"] .stamp {
+    mix-blend-mode: normal;
+  }
+}
+
+/* ---------- Map ---------- */
+.leaflet-container {
+  font-family: inherit;
+  background: var(--surface-2);
+}
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+.map-pin span {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--ink);
+  border: 3px solid var(--surface);
+  transform: rotate(-45deg);
+  box-shadow: 0 6px 14px -4px rgb(0 0 0 / 0.45);
+}
+
+/* ---------- Motion ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) rotate(-4deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px) rotate(1deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.8) rotate(-14deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--match) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
+.animate-rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.animate-drop {
+  animation: drop-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+.animate-stamp {
+  animation: stamp 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: 0.25s;
+}
+.animate-pop {
+  animation: pop 0.3s ease-out both;
+}
+.animate-pulse-ring {
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .tag-wrap:hover {
+    transform: none;
+  }
+}
